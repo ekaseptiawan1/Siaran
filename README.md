@@ -3,7 +3,7 @@
 Aplikasi sosial Android dengan desain modern berbasis Kotlin + Jetpack Compose.
 
 ## Status
-**Tahap 1 — fondasi UI Android.** Proyek ini adalah prototipe antarmuka, bukan layanan produksi. Form login/daftar dan saldo saat ini hanya simulasi UI; belum ada akun yang disimpan atau transaksi uang/poin sungguhan.
+**Tahap 1 selesai:** fondasi UI Android (prototipe). **Tahap 2 ditambahkan:** backend autentikasi dan database PostgreSQL. UI Android saat ini masih demo dan belum memanggil API backend; belum siap untuk transaksi sungguhan.
 
 ## Fitur yang direncanakan
 - Registrasi: nama depan, nama belakang, email, password.
@@ -12,6 +12,30 @@ Aplikasi sosial Android dengan desain modern berbasis Kotlin + Jetpack Compose.
 - Pencarian pengguna sekitar berbasis izin lokasi dan pilihan tampil/tidak tampil.
 - Dompet poin, top-up, ledger transaksi, hadiah live, serta tarif panggilan per menit.
 - Moderasi, blokir, pelaporan, dan kontrol privasi.
+
+## Backend API (tahap 2)
+
+Backend tersedia di folder `backend/` menggunakan Node.js 22, Fastify, Prisma, dan PostgreSQL.
+
+Jalankan secara lokal dari folder `backend/`:
+```bash
+export POSTGRES_PASSWORD='ganti-dengan-password-lokal-kuat'
+export JWT_ACCESS_SECRET="$(openssl rand -base64 48)"
+export CORS_ORIGIN=''
+docker compose up --build
+```
+API berjalan di `http://localhost:8080`; health check: `GET /health`.
+
+Endpoint (prefix `/v1/auth`):
+- `POST /register` — nama depan, nama belakang, email, password.
+- `POST /login` — login email/password.
+- `POST /refresh` — rotasi refresh token.
+- `POST /logout` — cabut sesi aktif.
+- `GET /me` — profil pengguna dengan access token.
+
+Password minimal 12 karakter dan di-hash Argon2id. Access token berumur pendek; refresh token acak disimpan sebagai hash dan dirotasi. Endpoint login/daftar dibatasi percobaannya.
+
+**Sebelum deployment publik:** tambahkan verifikasi email dan pemulihan password, HTTPS/TLS, CORS domain yang benar, backup terenkripsi, secret manager, monitoring, dan audit keamanan. Ganti password contoh. Jangan letakkan secret server di aplikasi Android. Backend ini fondasi awal, belum diaudit untuk produksi; jangan sambungkan pembayaran atau poin sungguhan dulu.
 
 ## Menjalankan
 1. Buka repositori ini di Android Studio (Ladybug atau lebih baru).
